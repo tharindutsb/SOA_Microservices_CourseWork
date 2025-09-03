@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<uddi:save_business xmlns:uddi="urn:uddi-org:api_v3">
+    <businessEntity businessKey="uuid:12345678-1234-1234-1234-123456789012">
+        <name>GlobalBooks Inc.</name>
+        <description>Global e-commerce platform for books and educational materials</description>
+        
+        <businessServices>
+            <businessService serviceKey="uuid:87654321-4321-4321-4321-210987654321" businessKey="uuid:12345678-1234-1234-1234-123456789012">
+                <name>CatalogService</name>
+                <description>SOAP Web Service for GlobalBooks Catalog Management. Provides book information and availability checking.</description>
+                
+                <bindingTemplates>
+                    <bindingTemplate bindingKey="uuid:11111111-1111-1111-1111-111111111111" serviceKey="uuid:87654321-4321-4321-4321-210987654321">
+                        <description>SOAP 1.1 binding for CatalogService</description>
+                        <accessPoint URLType="http">http://localhost:8080/catalog-service/catalogservice</accessPoint>
+                        <tModelInstanceDetails>
+                            <tModelInstanceInfo tModelKey="uuid:68DE9E80-AD09-469D-8A37-088422BFBC36">
+                                <description>SOAP 1.1</description>
+                            </tModelInstanceInfo>
+                        </tModelInstanceDetails>
+                    </bindingTemplate>
+                </bindingTemplates>
+                
+                <categoryBag>
+                    <keyedReference tModelKey="uuid:C1ACF26D-9672-4404-9D70-39B756E62AB4" keyName="SOA Service Type" keyValue="Web Service"/>
+                    <keyedReference tModelKey="uuid:DB77450D-9FA8-45D4-A7BC-04411D14E384" keyName="Industry" keyValue="E-commerce"/>
+                    <keyedReference tModelKey="uuid:4CD7E4BC-648B-4D02-9256-CC19140B5087" keyName="Service Category" keyValue="Catalog Management"/>
+                </categoryBag>
+            </businessService>
+        </businessServices>
+        
+        <categoryBag>
+            <keyedReference tModelKey="uuid:DB77450D-9FA8-45D4-A7BC-04411D14E384" keyName="Industry" keyValue="E-commerce"/>
+            <keyedReference tModelKey="uuid:4CD7E4BC-648B-4D02-9256-CC19140B5087" keyName="Business Category" keyValue="Retail"/>
+        </categoryBag>
+        
+        <discoveryURLs>
+            <discoveryURL useType="businessEntity">http://localhost:8080/uddi/inquiry?businessKey=uuid:12345678-1234-1234-1234-123456789012</discoveryURL>
+        </discoveryURLs>
+    </businessEntity>
+</uddi:save_business>
+
+<!-- T-Model for SOAP 1.1 -->
+<uddi:save_tModel xmlns:uddi="urn:uddi-org:api_v3">
+    <tModel tModelKey="uuid:68DE9E80-AD09-469D-8A37-088422BFBC36">
+        <name>SOAP 1.1</name>
+        <description>SOAP 1.1 Protocol Binding</description>
+        <overviewDoc>
+            <overviewURL>http://www.w3.org/TR/soap/</overviewURL>
+        </overviewDoc>
+        <categoryBag>
+            <keyedReference tModelKey="uuid:C1ACF26D-9672-4404-9D70-39B756E62AB4" keyName="Protocol" keyValue="SOAP"/>
+        </categoryBag>
+    </tModel>
+</uddi:save_tModel>
+
+<!-- T-Model for Web Services -->
+<uddi:save_tModel xmlns:uddi="urn:uddi-org:api_v3">
+    <tModel tModelKey="uuid:C1ACF26D-9672-4404-9D70-39B756E62AB4">
+        <name>Web Services</name>
+        <description>Web Services Technology Classification</description>
+        <categoryBag>
+            <keyedReference tModelKey="uuid:DB77450D-9FA8-45D4-A7BC-04411D14E384" keyName="Technology" keyValue="Web Services"/>
+        </categoryBag>
+    </tModel>
+</uddi:save_tModel>
+
+<!-- T-Model for Industry Classification -->
+<uddi:save_tModel xmlns:uddi="urn:uddi-org:api_v3">
+    <tModel tModelKey="uuid:DB77450D-9FA8-45D4-A7BC-04411D14E384">
+        <name>Industry Classification</name>
+        <description>Standard Industry Classification System</description>
+        <overviewDoc>
+            <overviewURL>http://www.naics.com/</overviewURL>
+        </overviewDoc>
+    </tModel>
+</uddi:save_tModel>
+
+<!-- T-Model for Service Categories -->
+<uddi:save_tModel xmlns:uddi="urn:uddi-org:api_v3">
+    <tModel tModelKey="uuid:4CD7E4BC-648B-4D02-9256-CC19140B5087">
+        <name>Service Categories</name>
+        <description>Business Service Classification System</description>
+    </tModel>
+</uddi:save_tModel>

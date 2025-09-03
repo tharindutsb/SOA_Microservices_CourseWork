@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlobalBooks Catalog Service</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        .service-info {
+            background-color: #ecf0f1;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .endpoint {
+            background-color: #3498db;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: monospace;
+        }
+        .description {
+            color: #7f8c8d;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 GlobalBooks Catalog Service</h1>
+        
+        <div class="service-info">
+            <h2>Service Overview</h2>
+            <p class="description">
+                This is the Catalog Service component of the GlobalBooks SOA architecture. 
+                It provides book information and availability checking through SOAP web services.
+            </p>
+        </div>
+
+        <div class="service-info">
+            <h2>Available Endpoints</h2>
+            
+            <div class="endpoint">
+                <strong>WSDL:</strong> <a href="/catalogservice/catalogservice.wsdl" style="color: white;">/catalogservice/catalogservice.wsdl</a>
+            </div>
+            
+            <div class="endpoint">
+                <strong>SOAP Endpoint:</strong> /catalogservice
+            </div>
+        </div>
+
+        <div class="service-info">
+            <h2>Operations</h2>
+            <ul>
+                <li><strong>getBook</strong> - Retrieve book information by ISBN</li>
+                <li><strong>ping</strong> - Service health check</li>
+            </ul>
+        </div>
+
+        <div class="service-info">
+            <h2>Testing</h2>
+            <p class="description">
+                Use SOAP UI or any SOAP client to test the service. 
+                The WSDL file contains the complete service contract.
+            </p>
+        </div>
+
+        <div class="service-info">
+            <h2>Architecture</h2>
+            <p class="description">
+                This service is part of the GlobalBooks microservices architecture, 
+                designed to handle catalog operations independently from other business processes.
+            </p>
+        </div>
+    </div>
+</body>
+</html>

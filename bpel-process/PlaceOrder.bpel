@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<process name="PlaceOrder" 
+         targetNamespace="http://globalbooks.com/bpel/placeorder"
+         xmlns="http://docs.oasis-open.org/wsbpel/2.0/process/executable"
+         xmlns:bpws="http://docs.oasis-open.org/wsbpel/2.0/process/executable"
+         xmlns:ns1="http://globalbooks.com/catalog"
+         xmlns:ns2="http://globalbooks.com/orders"
+         xmlns:ns3="http://globalbooks.com/payments"
+         xmlns:ns4="http://globalbooks.com/shipping">
+
+    <!-- Partner Links -->
+    <partnerLinks>
+        <partnerLink name="customer" 
+                     partnerLinkType="ns5:OrderPT" 
+                     myRole="OrderProvider"/>
+        <partnerLink name="catalogService" 
+                     partnerLinkType="ns6:CatalogPT" 
+                     partnerRole="CatalogProvider"/>
+        <partnerLink name="ordersService" 
+                     partnerLinkType="ns7:OrdersPT" 
+                     partnerRole="OrdersProvider"/>
+        <partnerLink name="paymentsService" 
+                     partnerLinkType="ns8:PaymentsPT" 
+                     partnerRole="PaymentsProvider"/>
+        <partnerLink name="shippingService" 
+                     partnerLinkType="ns9:ShippingPT" 
+                     partnerRole="ShippingProvider"/>
+    </partnerLinks>
+
+    <!-- Variables -->
+    <variables>
+        <variable name="orderRequest" messageType="ns2:CreateOrderRequest"/>
+        <variable name="orderResponse" messageType="ns2:OrderResponse"/>
+        <variable name="catalogRequest" messageType="ns1:GetBookRequest"/>
+        <variable name="catalogResponse" messageType="ns1:GetBookResponse"/>
+        <variable name="paymentRequest" messageType="ns3:ProcessPaymentRequest"/>
+        <variable name="paymentResponse" messageType="ns3:ProcessPaymentResponse"/>
+        <variable name="shippingRequest" messageType="ns4:CreateShipmentRequest"/>
+        <variable name="shippingResponse" messageType="ns4:CreateShipmentResponse"/>
+        <variable name="fault" messageType="ns10:OrderFault"/>
+    </variables>
+
+    <!-- Main Process Flow -->
+    <sequence name="main">
+        <!-- Receive order request from customer -->
+        <receive name="receiveOrder" 
+                 partnerLink="customer" 
+                 portType="ns2:OrdersPortType" 
+                 operation="createOrder" 
+                 variable="orderRequest" 
+                 createInstance="yes"/>
+        
+        <!-- Loop through order items to get prices from CatalogService -->
+        <forEach name="getBookPrices" 
+                 parallel="false" 
+                 counterName="itemCounter">
+            <startCounterValue>1</startCounterValue>
+            <finalCounterValue>bpws:getVariableData('orderRequest', 'items', 'count')</finalCounterValue>
+            
+            <scope name="getBookPrice">
+                <!-- Prepare catalog request -->
+                <assign name="prepareCatalogRequest">
+                    <copy>
+                        <from>bpws:getVariableData('orderRequest', 'items', 'item', 'itemCounter', 'isbn')</from>
+                        <to variable="catalogRequest" part="isbn"/>
+                    </copy>
+                </assign>
+                
+                <!-- Call CatalogService -->
+                <invoke name="callCatalogService" 
+                        partnerLink="catalogService" 
+                        portType="ns1:CatalogPortType" 
+                        operation="getBook" 
+                        inputVariable="catalogRequest" 
+                        outputVariable="catalogResponse"/>
+                
+                <!-- Update order item with price -->
+                <assign name="updateOrderItemPrice">
+                    <copy>
+                        <from>bpws:getVariableData('catalogResponse', 'book', 'price')</from>
+                        <to>bpws:getVariableData('orderRequest', 'items', 'item', 'itemCounter', 'unitPrice')</to>
+                    </copy>
+                </assign>
+            </scope>
+        </forEach>
+        
+        <!-- Calculate total order amount -->
+        <assign name="calculateTotalAmount">
+            <copy>
+                <from>bpws:getVariableData('orderRequest', 'calculateTotal')</from>
+                <to variable="orderRequest" part="totalAmount"/>
+            </copy>
+        </assign>
+        
+        <!-- Call OrdersService to create order -->
+        <invoke name="callOrdersService" 
+                partnerLink="ordersService" 
+                portType="ns2:OrdersPortType" 
+                operation="createOrder" 
+                inputVariable="orderRequest" 
+                outputVariable="orderResponse"/>
+        
+        <!-- Call PaymentsService to process payment -->
+        <invoke name="callPaymentsService" 
+                partnerLink="paymentsService" 
+                portType="ns3:PaymentsPortType" 
+                operation="processPayment" 
+                inputVariable="paymentRequest" 
+                outputVariable="paymentResponse"/>
+        
+        <!-- Call ShippingService to create shipment -->
+        <invoke name="callShippingService" 
+                partnerLink="shippingService" 
+                portType="ns4:ShippingPortType" 
+                operation="createShipment" 
+                inputVariable="shippingRequest" 
+                outputVariable="shippingResponse"/>
+        
+        <!-- Reply to customer with order confirmation -->
+        <reply name="replyOrderConfirmation" 
+               partnerLink="customer" 
+               portType="ns2:OrdersPortType" 
+               operation="createOrder" 
+               variable="orderResponse"/>
+    </sequence>
+
+    <!-- Fault Handling -->
+    <faultHandlers>
+        <catch faultName="ns10:OrderFault" faultVariable="fault">
+            <sequence>
+                <!-- Log fault -->
+                <invoke name="logFault" 
+                        partnerLink="loggingService" 
+                        operation="logError" 
+                        inputVariable="fault"/>
+                
+                <!-- Send fault response to customer -->
+                <reply name="replyFault" 
+                       partnerLink="customer" 
+                       portType="ns2:OrdersPortType" 
+                       operation="createOrder" 
+                       faultName="ns10:OrderFault" 
+                       variable="fault"/>
+            </sequence>
+        </catch>
+    </faultHandlers>
+</process>

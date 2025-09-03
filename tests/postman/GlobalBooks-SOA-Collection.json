@@ -1,0 +1,209 @@
+{
+  "info": {
+    "name": "GlobalBooks SOA Collection",
+    "description": "Postman collection for testing GlobalBooks SOA services",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081",
+      "type": "string"
+    },
+    {
+      "key": "catalogUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "customerId",
+      "value": "CUST001",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Orders Service",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders-service/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders-service", "health"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"shippingAddress\": \"123 Main St, City, State 12345\",\n  \"paymentMethod\": \"CREDIT_CARD\",\n  \"items\": [\n    {\n      \"isbn\": \"9780134685991\",\n      \"quantity\": 2\n    },\n    {\n      \"isbn\": \"9780596009205\",\n      \"quantity\": 1\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders-service/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders-service", "orders"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Order by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders-service/orders/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders-service", "orders", "1"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Orders by Customer",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders-service/orders/customer/{{customerId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders-service", "orders", "customer", "{{customerId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Order Status",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders-service/orders/1/status?status=CONFIRMED",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders-service", "orders", "1", "status"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "CONFIRMED"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Catalog Service (SOAP)",
+      "item": [
+        {
+          "name": "Get Book by ISBN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "http://globalbooks.com/catalog/getBook"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:cat=\"http://globalbooks.com/catalog\">\n   <soapenv:Header/>\n   <soapenv:Body>\n      <cat:getBookRequest>\n         <cat:isbn>9780134685991</cat:isbn>\n      </cat:getBookRequest>\n   </soapenv:Body>\n</soapenv:Envelope>"
+            },
+            "url": {
+              "raw": "{{catalogUrl}}/catalog-service/catalogservice",
+              "host": ["{{catalogUrl}}"],
+              "path": ["catalog-service", "catalogservice"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ping Service",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "http://globalbooks.com/catalog/ping"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:cat=\"http://globalbooks.com/catalog\">\n   <soapenv:Header/>\n   <soapenv:Body>\n      <cat:pingRequest/>\n   </soapenv:Body>\n</soapenv:Envelope>"
+            },
+            "url": {
+              "raw": "{{catalogUrl}}/catalog-service/catalogservice",
+              "host": ["{{catalogUrl}}"],
+              "path": ["catalog-service", "catalogservice"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Load Testing",
+      "item": [
+        {
+          "name": "Create Multiple Orders",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"CUST{{$randomInt}}\",\n  \"shippingAddress\": \"{{$randomInt}} Test St, City, State 12345\",\n  \"paymentMethod\": \"CREDIT_CARD\",\n  \"items\": [\n    {\n      \"isbn\": \"9780134685991\",\n      \"quantity\": {{$randomInt 1 5}}\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders-service/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders-service", "orders"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Set random customer ID for load testing",
+          "if (pm.info.requestName === 'Create Multiple Orders') {",
+          "    pm.variables.set('customerId', 'CUST' + Math.floor(Math.random() * 1000));",
+          "}"
+        ]
+      }
+    }
+  ]
+}

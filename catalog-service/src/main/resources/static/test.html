@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catalog Service Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; border-radius: 5px; }
+        .button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 3px; cursor: pointer; }
+        .button:hover { background: #0056b3; }
+        .response { margin-top: 10px; padding: 10px; background: #f8f9fa; border-radius: 3px; white-space: pre-wrap; }
+        .error { background: #f8d7da; color: #721c24; }
+        .success { background: #d4edda; color: #155724; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Catalog Service Test Page</h1>
+        <p>This page tests the SOAP web service endpoints of the Catalog Service.</p>
+        
+        <div class="test-section">
+            <h2>Ping Test</h2>
+            <p>Test the basic connectivity of the service.</p>
+            <button class="button" onclick="testPing()">Test Ping</button>
+            <div id="pingResponse" class="response"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Get Book Test</h2>
+            <p>Test retrieving book information by ISBN.</p>
+            <input type="text" id="isbnInput" placeholder="Enter ISBN (e.g., 9780134685991)" style="width: 300px; padding: 5px;">
+            <button class="button" onclick="testGetBook()">Get Book</button>
+            <div id="getBookResponse" class="response"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Service Information</h2>
+            <p><strong>WSDL URL:</strong> <a href="/catalog-service/catalogservice/catalogservice.wsdl" target="_blank">/catalog-service/catalogservice/catalogservice.wsdl</a></p>
+            <p><strong>Service Endpoint:</strong> /catalog-service/catalogservice</p>
+            <p><strong>Context Path:</strong> /catalog-service</p>
+        </div>
+    </div>
+
+    <script>
+        async function testPing() {
+            const responseDiv = document.getElementById('pingResponse');
+            responseDiv.innerHTML = 'Testing ping...';
+            responseDiv.className = 'response';
+            
+            try {
+                const response = await fetch('/catalog-service/catalogservice', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'text/xml; charset=utf-8',
+                        'SOAPAction': 'http://globalbooks.com/catalog/pingRequest'
+                    },
+                    body: `<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:catalog="http://globalbooks.com/catalog">
+    <soap:Body>
+        <catalog:pingRequest/>
+    </soap:Body>
+</soap:Envelope>`
+                });
+                
+                if (response.ok) {
+                    const xmlText = await response.text();
+                    responseDiv.innerHTML = 'Ping successful!\n\nResponse:\n' + xmlText;
+                    responseDiv.className = 'response success';
+                } else {
+                    responseDiv.innerHTML = 'Ping failed with status: ' + response.status;
+                    responseDiv.className = 'response error';
+                }
+            } catch (error) {
+                responseDiv.innerHTML = 'Error: ' + error.message;
+                responseDiv.className = 'response error';
+            }
+        }
+        
+        async function testGetBook() {
+            const isbn = document.getElementById('isbnInput').value.trim();
+            if (!isbn) {
+                alert('Please enter an ISBN');
+                return;
+            }
+            
+            const responseDiv = document.getElementById('getBookResponse');
+            responseDiv.innerHTML = 'Getting book information...';
+            responseDiv.className = 'response';
+            
+            try {
+                const response = await fetch('/catalog-service/catalogservice', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'text/xml; charset=utf-8',
+                        'SOAPAction': 'http://globalbooks.com/catalog/getBookRequest'
+                    },
+                    body: `<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:catalog="http://globalbooks.com/catalog">
+    <soap:Body>
+        <catalog:getBookRequest>
+            <catalog:isbn>${isbn}</catalog:isbn>
+        </catalog:getBookRequest>
+    </soap:Body>
+</soap:Envelope>`
+                });
+                
+                if (response.ok) {
+                    const xmlText = await response.text();
+                    responseDiv.innerHTML = 'Book retrieved successfully!\n\nResponse:\n' + xmlText;
+                    responseDiv.className = 'response success';
+                } else {
+                    responseDiv.innerHTML = 'Get book failed with status: ' + response.status;
+                    responseDiv.className = 'response error';
+                }
+            } catch (error) {
+                responseDiv.innerHTML = 'Error: ' + error.message;
+                responseDiv.className = 'response error';
+            }
+        }
+    </script>
+</body>
+</html>

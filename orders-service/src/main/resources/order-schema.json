@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Create Order Request",
+  "description": "Schema for creating a new order in the GlobalBooks system",
+  "type": "object",
+  "properties": {
+    "customerId": {
+      "type": "string",
+      "description": "Unique identifier for the customer",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "shippingAddress": {
+      "type": "string",
+      "description": "Complete shipping address for the order",
+      "minLength": 10
+    },
+    "paymentMethod": {
+      "type": "string",
+      "description": "Payment method for the order",
+      "enum": ["CREDIT_CARD", "DEBIT_CARD", "PAYPAL", "BANK_TRANSFER"],
+      "default": "CREDIT_CARD"
+    },
+    "items": {
+      "type": "array",
+      "description": "List of items to be ordered",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "isbn": {
+            "type": "string",
+            "description": "International Standard Book Number",
+            "pattern": "^[0-9-]{10,17}$"
+          },
+          "quantity": {
+            "type": "integer",
+            "description": "Quantity of the book to order",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": ["isbn", "quantity"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["customerId", "shippingAddress", "paymentMethod", "items"],
+  "additionalProperties": false
+}
